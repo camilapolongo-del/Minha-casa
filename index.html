@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4eee6">
+<title>Minha Casa Organizada</title>
+<style>
+:root{--bg:#f7f3ee;--card:#fffdfa;--ink:#443b33;--muted:#81766b;--accent:#a58b70;--line:#e8dfd5;--soft:#f0e8df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:680px;margin:auto;padding:24px 16px 48px}
+header{text-align:center;padding:18px 8px 22px}header .emoji{font-size:36px}h1{font-size:27px;margin:6px 0 3px}header p{color:var(--muted);margin:0;font-size:13px;letter-spacing:.08em}
+.progress{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:20px}
+.progress-top{display:flex;justify-content:space-between;align-items:center;font-weight:650}.percent{font-size:25px;color:var(--accent)}
+.track{height:9px;border-radius:20px;background:var(--soft);overflow:hidden;margin:10px 0 6px}.bar{height:100%;width:0;background:var(--accent);border-radius:20px;transition:width .2s}
+.small{font-size:13px;color:var(--muted)}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin:12px 0}
+h2{font-size:17px;margin:0 0 10px}
+.task{display:flex;gap:11px;align-items:center;padding:9px 0;border-top:1px solid #f1ebe5;cursor:pointer}
+.task input{width:19px;height:19px;accent-color:var(--accent);flex:none}
+.task span{flex:1}.task input:checked+span{text-decoration:line-through;color:#9a9188}
+button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 15px;font-weight:600;font-size:14px;cursor:pointer}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.actions button:first-child{background:var(--soft)}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="emoji">🏡</div><h1>Minha Casa Organizada</h1><p>CHECKLIST DE TAREFAS</p></header>
+<section class="progress" aria-live="polite">
+ <div class="progress-top"><span>Seu progresso</span><span class="percent" id="percent">0%</span></div>
+ <div class="track"><div class="bar" id="bar"></div></div>
+ <div class="small" id="count">0 tarefas concluídas</div>
+</section>
+<div id="lists"></div>
+<div class="actions"><button id="reset">↻ Reiniciar semana</button><button id="all">Desmarcar tudo</button></div>
+<footer>Suas marcações ficam salvas neste navegador neste aparelho.</footer>
+</main>
+<script>
+const groups=[
+["Todos os dias",["Arrumar as camas","Lavar a louça","Varrer a casa","Organizar a sala","Limpar a pia","Recolher o lixo"]],
+["Segunda-feira",["Lavar roupas","Limpar os quartos","Tirar o pó"]],
+["Terça-feira",["Limpar os banheiros","Passar pano no chão","Organizar armários"]],
+["Quarta-feira",["Lavar roupas","Limpar a cozinha","Limpar a geladeira"]],
+["Quinta-feira",["Passar roupas","Trocar roupas de cama","Organizar a sala"]],
+["Sexta-feira",["Faxina geral","Limpar portas e janelas","Organizar a cozinha"]],
+["Sábado",["Lavar o quintal","Limpar a área de serviço","Organizar a casa"]],
+["Domingo",["Manter a organização","Preparar a casa para a semana"]]
+];
+const KEY="minha-casa-organizada-v1";
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){saved={}}
+const lists=document.getElementById("lists");
+groups.forEach((group,i)=>{
+ const section=document.createElement("section");section.className="day";
+ const heading=document.createElement("h2");heading.textContent=group[0];section.appendChild(heading);
+ group[1].forEach((task,j)=>{
+  const label=document.createElement("label");label.className="task";
+  const input=document.createElement("input");input.type="checkbox";input.checked=!!saved[i+"-"+j];
+  input.addEventListener("change",()=>{saved[i+"-"+j]=input.checked;persist();update()});
+  const span=document.createElement("span");span.textContent=task;
+  label.append(input,span);section.appendChild(label);
+ });
+ lists.appendChild(section);
+});
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}}
+function update(){
+ const boxes=[...document.querySelectorAll('input[type="checkbox"]')];
+ const done=boxes.filter(x=>x.checked).length;
+ const pct=Math.round(done/boxes.length*100);
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("bar").style.width=pct+"%";
+ document.getElementById("count").textContent=done+" de "+boxes.length+" tarefas concluídas";
+}
+function clearAll(){saved={};document.querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);persist();update()}
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Deseja desmarcar todas as tarefas e começar uma nova semana?"))clearAll()});
+document.getElementById("all").addEventListener("click",clearAll);
+update();
+</script>
+</body>
+</html>
